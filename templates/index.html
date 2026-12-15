@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block title %}
+    <title>My Todo List</title>
+{% endblock %}
+{% block content %}
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1 class="fw-bold mb-1">My Todo List</h1>
+        <p class="text-muted mb-0">
+            Organize your tasks and get things done.
+        </p>
+    </div>
+
+    <span class="badge bg-primary fs-6">
+        Task Manager
+    </span>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Add New Task</h5>
+</div>
+
+    <div class="card-body">
+        <form method="POST">
+
+            <div class="mb-3">
+                <label for="title" class="form-label">Task Title</label>
+                <input type="text" class="form-control"
+                       id="title" name="title"
+                       placeholder="Enter task title">
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control"
+                          id="description" name="description"
+                          rows="3"
+                          placeholder="Task description"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="priority" class="form-label">Priority</label>
+                <select class="form-select" name="priority" id="priority">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Add Task
+            </button>
+
+        </form>
+    </div>
+</div>
+
+
+<div class="btn-group mb-4" role="group">
+
+    <a href="{{ url_for('index', filter='all') }}"
+       class="btn {{ 'btn-primary' if filter_type == 'all' else 'btn-outline-primary' }}">
+        All
+    </a>
+
+    <a href="{{ url_for('index', filter='active') }}"
+       class="btn {{ 'btn-primary' if filter_type == 'active' else 'btn-outline-primary' }}">
+        Active
+    </a>
+
+    <a href="{{ url_for('index', filter='completed') }}"
+       class="btn {{ 'btn-primary' if filter_type == 'completed' else 'btn-outline-primary' }}">
+        Completed
+    </a>
+
+</div>
+
+    <h3 class="fw-bold mb-3">My Tasks</h3>
+    <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Total Tasks</h6>
+                <p class="display-6 mb-0">{{ total_tasks }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Active Tasks</h6>
+                <p class="display-6 mb-0">{{ active_tasks }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <h6 class="card-title text-muted">Completed Tasks</h6>
+                <p class="display-6 mb-0">{{ completed_tasks }}</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% if tasks %}
+    {% for task in tasks %}
+
+        <div class="card shadow-sm mb-3">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+                        {% if task.is_completed %}
+                            <h5 class="card-title text-muted">
+                                <del>{{ task.title }}</del>
+                                <span class="badge bg-success">Completed</span>
+                            </h5>
+                        {% else %}
+                            <h5 class="card-title">
+                                {{ task.title }}
+                            </h5>
+                        {% endif %}
+                    </div>
+
+                    <span class="badge
+                        {% if task.priority == 'High' %}
+                            bg-danger
+                        {% elif task.priority == 'Medium' %}
+                            bg-warning text-dark
+                        {% else %}
+                            bg-success
+                        {% endif %}">
+                        {{ task.priority }}
+                    </span>
+
+                </div>
+
+                {% if task.description %}
+                    <p class="card-text">{{ task.description }}</p>
+                {% endif %}
+
+                <p class="text-muted small mb-3">
+                    Created: {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </p>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <form action="{{ url_for('change_condition', task_id=task.id) }}"
+                          method="POST">
+                        {% if task.is_completed %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                Uncomplete
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-success btn-sm">
+                                Complete
+                            </button>
+                        {% endif %}
+                    </form>
+
+                    <a href="{{ url_for('edit_task', task_id=task.id) }}"
+                       class="btn btn-outline-primary btn-sm">
+                        Edit
+                    </a>
+
+                    <form action="{{ url_for('delete_task', task_id=task.id) }}"
+                          method="POST">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    {% endfor %}
+
+
+    {% else %}
+
+    <div class="alert alert-light border text-center py-4">
+        {% if filter_type == 'active' %}
+            <h5>No active tasks found.</h5>
+        {% elif filter_type == 'completed' %}
+            <h5>No completed tasks found.</h5>
+        {% else %}
+            <h5>No tasks yet!</h5>
+            <p class="text-muted mb-0">
+                Add your first task to get started.
+            </p>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
